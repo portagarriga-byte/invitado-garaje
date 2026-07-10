@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Acceso Invitado - Garaje</title>
+  <title>Acceso Invitado - Garatge</title>
   <script src="https://cdn.jsdelivr.net/npm/mqtt/dist/mqtt.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -48,15 +48,15 @@
 </head>
 <body>
 <div class="container">
-  <h1>ENTRADA</h1>
-  <div class="subtitulo" id="subtitulo">Acceso de invitado</div>
-  <div class="estado-mqtt desconectado" id="estadoMqtt">● Desconectado</div>
+  <h1>ENTRADA IL·LUSIÓ</h1>
+  <div class="subtitulo" id="subtitulo">Accés de convidat</div>
+  <div class="estado-mqtt desconectado" id="estadoMqtt">● Desconnectat</div>
   <div class="puerta-estado puerta-unknown" id="puertaEstado"></div>
   <button class="btn-abrir" id="btnAbrir" onclick="abrir()" disabled>ABRIR</button>
   <div class="status" id="status"></div>
   <div class="tiempo-restante" id="tiempoRestante"></div>
   <div class="acceso-denegado" id="accesoDenegado" style="display:none">
-    <p>Acceso denegado. Token inválido o expirado.</p>
+    <p>Accés denegat. Token invàlid o expirat.</p>
   </div>
 </div>
 
@@ -71,11 +71,11 @@
   var timerInterval = null;
 
   function formatTiempo(minutos) {
-    if (minutos <= 0) return "Acceso caducado";
+    if (minutos <= 0) return "Accés caducat";
     var h = Math.floor(minutos / 60);
     var m = minutos % 60;
-    if (h > 0) return "Acceso válido: " + h + "h " + m + "min";
-    return "Acceso válido: " + m + " min";
+    if (h > 0) return "Accés vàlid: " + h + "h " + m + "min";
+    return "Accés vàlid: " + m + " min";
   }
 
   function iniciarCuentaAtras(minutos) {
@@ -86,7 +86,7 @@
     timerInterval = setInterval(function() {
       minutosRestantes--;
       if (minutosRestantes <= 0) {
-        elTiempo.textContent = "⚠ Acceso caducado";
+        elTiempo.textContent = "⚠ Accés caducat";
         elTiempo.style.color = "#e94560";
         elTiempo.classList.add("caducado");
         document.getElementById("btnAbrir").disabled = true;
@@ -106,13 +106,13 @@
     var el = document.getElementById("estadoMqtt");
     var btn = document.getElementById("btnAbrir");
     if (s === "conectado") {
-      el.textContent = "● Conectado"; el.className = "estado-mqtt conectado";
+      el.textContent = "● Connectat"; el.className = "estado-mqtt conectado";
       btn.disabled = false;
     } else if (s === "conectando") {
-      el.textContent = "● Conectando..."; el.className = "estado-mqtt conectando";
+      el.textContent = "● Connectant..."; el.className = "estado-mqtt conectando";
       btn.disabled = true;
     } else {
-      el.textContent = "● Desconectado"; el.className = "estado-mqtt desconectado";
+      el.textContent = "● Desconnectat"; el.className = "estado-mqtt desconectado";
       btn.disabled = true;
     }
   }
@@ -147,7 +147,7 @@
           elTiempo.style.color = "#f0c040";
           iniciarCuentaAtras(mins);
         } else {
-          elTiempo.textContent = "⚠ Acceso caducado";
+          elTiempo.textContent = "⚠ Accés caducat";
           elTiempo.style.color = "#e94560";
           elTiempo.classList.add("caducado");
           document.getElementById("btnAbrir").disabled = true;
@@ -157,16 +157,16 @@
       if (topic === "garaje2/puerta") {
         var el = document.getElementById("puertaEstado");
         if (msg === "abierta") {
-          el.textContent = "▲ Puerta abierta";
+          el.textContent = "▲ Porta oberta";
           el.className = "puerta-estado puerta-abierta";
         } else {
-          el.textContent = "▼ Puerta cerrada";
+          el.textContent = "▼ Porta tancada";
           el.className = "puerta-estado puerta-cerrada";
         }
       }
 
       if (topic === "garaje2/confirmacion" && msg === "1") {
-        st.textContent = "✓ Puerta abierta confirmada"; st.className = "status ok";
+        st.textContent = "✓ Porta oberta confirmada"; st.className = "status ok";
         setTimeout(function() { st.textContent = ""; st.className = "status"; }, 5000);
       }
 
@@ -174,11 +174,11 @@
         btn.disabled = false;
         if (msg === "1") {
           btn.classList.remove("error"); btn.classList.add("abierto"); btn.textContent = "✓";
-          st.textContent = "✓ Acceso concedido"; st.className = "status ok";
+          st.textContent = "✓ Accés concedit"; st.className = "status ok";
           setTimeout(function() { btn.classList.remove("abierto"); btn.textContent = "ABRIR"; st.textContent = ""; st.className = "status"; }, 3000);
         } else {
           btn.classList.add("error"); btn.textContent = "✗";
-          st.textContent = "Token inválido o caducado"; st.className = "status err";
+          st.textContent = "Token invàlid o caducat"; st.className = "status err";
           setTimeout(function() { btn.classList.remove("error"); btn.textContent = "ABRIR"; st.textContent = ""; st.className = "status"; }, 4000);
         }
       }
@@ -190,7 +190,7 @@
     var btn = document.getElementById("btnAbrir");
     var st  = document.getElementById("status");
     btn.disabled = true; btn.textContent = "...";
-    st.textContent = "Validando acceso...";
+    st.textContent = "Validant accés...";
     st.className = "status ok";
     client.publish("garaje2/invitado", tokenInvitado);
   }
