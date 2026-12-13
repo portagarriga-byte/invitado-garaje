@@ -67,6 +67,8 @@
   var minutosRestantes = 0;
   var usosRestantes = 0;
   var timerInterval = null;
+  var timerAbrir = null;
+  var timerConsulta = null;
 
   function formatTiempo(minutos, usos) {
     if (usos <= 0) return "⚠ Usos agotados";
@@ -129,7 +131,17 @@
       client.subscribe(PREFIX + "/token_ok");
       client.subscribe(PREFIX + "/tiempo_token");
       client.subscribe(PREFIX + "/puerta");
-      if (tokenInvitado) client.publish(PREFIX + "/consulta_token", tokenInvitado);
+      if (tokenInvitado) {
+        client.publish(PREFIX + "/consulta_token", tokenInvitado);
+        if (timerConsulta) clearTimeout(timerConsulta);
+        timerConsulta = setTimeout(function() {
+          var elTiempo = document.getElementById("tiempoRestante");
+          if (!elTiempo.textContent) {
+            elTiempo.textContent = "⚠ Sin respuesta del C3";
+            elTiempo.style.color = "#e94560";
+          }
+        }, 5000);
+      }
     });
 
     client.on("error", function() { setEstado("desconectado"); });
@@ -142,6 +154,7 @@
       var elTiempo = document.getElementById("tiempoRestante");
 
       if (topic === PREFIX + "/tiempo_token") {
+        if (timerConsulta) { clearTimeout(timerConsulta); timerConsulta = null; }
         var partes = msg.split("|");
         var mins = parseInt(partes[0]) || 0;
         var usos = partes.length > 1 ? (parseInt(partes[1]) || 0) : 4;
@@ -175,6 +188,7 @@
       }
 
       if (topic === PREFIX + "/token_ok") {
+        if (timerAbrir) { clearTimeout(timerAbrir); timerAbrir = null; }
         if (usosRestantes > 0) btn.disabled = false;
         if (msg === "1") {
           btn.classList.remove("error"); btn.classList.add("abierto"); btn.textContent = "✓";
@@ -197,6 +211,16 @@
     st.textContent = "Validando acceso...";
     st.className = "status ok";
     client.publish(PREFIX + "/invitado", tokenInvitado);
+
+    if (timerAbrir) clearTimeout(timerAbrir);
+    timerAbrir = setTimeout(function() {
+      if (btn.disabled && btn.textContent === "...") {
+        if (usosRestantes > 0) btn.disabled = false;
+        btn.textContent = "ABRIR";
+        st.textContent = "Sin respuesta del C3 — prueba de nuevo";
+        st.className = "status err";
+      }
+    }, 5000);
   }
 
   window.onload = function() {
